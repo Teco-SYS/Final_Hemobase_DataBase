@@ -1,55 +1,52 @@
+/**
+ * development  → SQLite local
+ * production   → PostgreSQL (Render DATABASE_URL)
+ */
 module.exports = {
-
   development: {
-    client: 'sqlite3',
+    client: "sqlite3",
     connection: {
-      filename: './src/database/database.sqlite'
+      filename: "./src/database/database.sqlite",
     },
-     useNullAsDefault: true,
+    useNullAsDefault: true,
     pool: {
       afterCreate: (conn, done) => {
-        conn.run("PRAGMA foreign_keys = ON", done) // habilita o suporte a chaves estrangeiras no SQLite
-      }
+        conn.run("PRAGMA foreign_keys = ON", done)
+      },
     },
     migrations: {
-      directory: './src/database/migrations'
+      directory: "./src/database/migrations",
     },
     seeds: {
-      directory: './src/database/seeds'
-    }
-  },
-
-  staging: {
-    client: 'postgresql',
-    connection: {
-      database: 'my_db',
-      user:     'username',
-      password: 'password'
+      directory: "./src/database/seeds",
     },
-    pool: {
-      min: 2,
-      max: 10
-    },
-    migrations: {
-      tableName: 'knex_migrations'
-    }
   },
 
   production: {
-    client: 'postgresql',
-    connection: {
-      database: 'my_db',
-      user:     'username',
-      password: 'password'
-    },
+    client: "postgresql",
+    connection: process.env.DATABASE_URL
+      ? {
+          connectionString: process.env.DATABASE_URL,
+          ssl: { rejectUnauthorized: false },
+        }
+      : {
+          host: process.env.DB_HOST || "localhost",
+          port: process.env.DB_PORT || 5432,
+          database: process.env.DB_NAME || "hemobanco",
+          user: process.env.DB_USER || "postgres",
+          password: process.env.DB_PASSWORD || "",
+          ssl: process.env.DB_SSL === "true" ? { rejectUnauthorized: false } : false,
+        },
     pool: {
       min: 2,
-       max: 10
+      max: 10,
     },
     migrations: {
-      tableName: 'knex_migrations'
-    }
-  }
-
-};
-
+      directory: "./src/database/migrations",
+      tableName: "knex_migrations",
+    },
+    seeds: {
+      directory: "./src/database/seeds",
+    },
+  },
+}

@@ -2,18 +2,27 @@
   "name": "tcc-hemobanco",
   "version": "1.0.0",
   "description": "Sistema de Gestao de Doacao de Sangue - TCC",
-  "main": "index.js",
+  "main": "src/server.js",
   "scripts": {
-    "dev": "nodemon src/server.js"
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "migrate": "knex migrate:latest",
+    "seed": "knex seed:run",
+    "migrate:prod": "NODE_ENV=production knex migrate:latest",
+    "seed:prod": "NODE_ENV=production knex seed:run"
   },
   "keywords": [],
   "author": "Pallomma",
   "license": "ISC",
   "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "cors": "^2.8.6",
     "express": "5.2.1",
     "knex": "3.3.0",
+    "pg": "^8.13.1",
     "sqlite3": "6.0.1",
     "swagger-ui-express": "^5.0.1"
   },

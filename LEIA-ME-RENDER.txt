@@ -1,0 +1,24 @@
+Hemobanco API — pronto para Render
+
+=== LOCAL ===
+npm install
+npx knex migrate:latest
+npx knex seed:run
+npm run dev
+
+=== RENDER (Web Service) ===
+Build Command:
+  npm install && NODE_ENV=production npx knex migrate:latest
+
+Start Command:
+  npm start
+
+Environment:
+  NODE_ENV=production
+  DATABASE_URL=<string do PostgreSQL do Render>
+  FRONTEND_URL=https://seu-front.onrender.com   (opcional, recomendado)
+
+Health check path: /health
+
+Obs.: SQLite continua só para desenvolvimento local.
+Em produção o Knex usa PostgreSQL via DATABASE_URL.

@@ -1,5 +1,4 @@
 const express = require("express")
-
 const cors = require("cors")
 
 const testRoutes = require("./routes/testRoutes")
@@ -16,7 +15,15 @@ const setupSwagger = require("./docs/swagger")
 
 const app = express()
 
-app.use(cors())
+// Em produção, FRONTEND_URL restringe o CORS ao domínio do front no Render.
+// Sem a variável, mantém aberto (útil em desenvolvimento).
+const frontendUrl = process.env.FRONTEND_URL
+app.use(
+  frontendUrl
+    ? cors({ origin: frontendUrl.split(",").map((s) => s.trim()) })
+    : cors()
+)
+
 app.use(express.json())
 
 setupSwagger(app)
@@ -33,7 +40,11 @@ app.use("/situacoes", situacaoRoutes)
 app.use("/doacoes", doacaoRoutes)
 
 app.get("/", (req, res) => {
-    res.send("API Hemobanco funcionando!")
+  res.send("API Hemobanco funcionando!")
+})
+
+app.get("/health", (req, res) => {
+  res.json({ ok: true, env: process.env.NODE_ENV || "development" })
 })
 
 module.exports = app
