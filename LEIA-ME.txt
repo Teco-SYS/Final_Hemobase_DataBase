@@ -1,0 +1,12 @@
+Hemobanco API (Express + Knex + SQLite)
+
+npm install
+npx knex migrate:latest
+npx knex seed:run
+npm run dev
+→ http://localhost:3000
+
+O seed atual NÃO cria doadores, funcionários, doações nem bloqueios.
+Mantém só tipos (sangue, doação, bloqueio) e 1 instituição para cadastrar colaboradores pelo front.
+
+Depois do seed, entre como Hemocentro e cadastre o primeiro colaborador (nível supervisor + senha).

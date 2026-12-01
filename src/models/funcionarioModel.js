@@ -1,11 +1,27 @@
 const connection = require("../database/connection")
 
 async function listarTodos() {
-    return connection("funcionarios").select("*")
+    // não expõe senha na listagem geral
+    return connection("funcionarios").select(
+        "id",
+        "nome",
+        "matricula",
+        "instituicao_id",
+        "nivel_acesso",
+        "created_at",
+        "updated_at"
+    )
 }
 
 async function buscarPorId(id) {
-    return connection("funcionarios").where({ id }).first()
+    return connection("funcionarios")
+        .select("id", "nome", "matricula", "instituicao_id", "nivel_acesso", "created_at", "updated_at")
+        .where({ id })
+        .first()
+}
+
+async function buscarPorMatricula(matricula) {
+    return connection("funcionarios").where({ matricula }).first()
 }
 
 async function criar(dados) {
@@ -25,6 +41,7 @@ async function deletar(id) {
 module.exports = {
     listarTodos,
     buscarPorId,
+    buscarPorMatricula,
     criar,
     atualizar,
     deletar

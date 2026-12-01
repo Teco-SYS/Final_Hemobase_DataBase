@@ -48,8 +48,19 @@ async function listarTodos(req, res) {
     }
 }
 async function deletar(req, res) {
-    await doadorModel.deletar(req.params.id)
-    res.status(204).send()
+    try {
+        const doador = await doadorModel.buscarPorId(req.params.id)
+        if (!doador) return res.status(404).json({ error: "Doador não encontrado" })
+        await doadorModel.deletar(req.params.id)
+        res.status(204).send()
+    } catch (error) {
+        if (error.code === "SQLITE_CONSTRAINT") {
+            return res.status(400).json({
+                error: "Não é possível excluir este doador: existem registros vinculados.",
+            })
+        }
+        res.status(500).json({ error: "Erro ao excluir doador" })
+    }
 }
 
 module.exports = {
