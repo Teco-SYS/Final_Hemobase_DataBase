@@ -15,7 +15,8 @@ async function buscarBloqueiosPorDoador(doador_id) {
 }
 
 async function criar(dados) {
-    const [id] = await connection("situacoes").insert(dados)
+    const [row] = await connection("situacoes").insert(dados).returning("id")
+    const id = typeof row === "object" ? row.id : row
     return buscarPorId(id)
 }
 

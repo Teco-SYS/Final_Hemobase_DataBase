@@ -9,7 +9,8 @@ async function buscarPorId(id) {
 }
 
 async function criar(dados) {
-    const [id] = await connection("enderecos").insert(dados)
+    const [row] = await connection("enderecos").insert(dados).returning("id")
+    const id = typeof row === "object" ? row.id : row
     return buscarPorId(id)
 }
     

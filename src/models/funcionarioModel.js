@@ -25,7 +25,8 @@ async function buscarPorMatricula(matricula) {
 }
 
 async function criar(dados) {
-    const [id] = await connection("funcionarios").insert(dados)
+    const [row] = await connection("funcionarios").insert(dados).returning("id")
+    const id = typeof row === "object" ? row.id : row
     return buscarPorId(id)
 }
 

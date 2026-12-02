@@ -16,7 +16,8 @@ async function buscarUltimaDoacaoDoDoador(doador_id) {
 }
 
 async function criar(dados) {
-    const [id] = await connection("doacoes").insert(dados)
+    const [row] = await connection("doacoes").insert(dados).returning("id")
+    const id = typeof row === "object" ? row.id : row
     return buscarPorId(id)
 }
 
