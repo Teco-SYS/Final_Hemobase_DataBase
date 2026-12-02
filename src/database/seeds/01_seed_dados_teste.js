@@ -1,8 +1,11 @@
 /**
- * Seed mínimo: só listas de apoio (tipos) + 1 instituição.
- * Sem doadores, funcionários, doações ou bloqueios — cadastre pelo front.
+ * Seed: catálogos + hemocentros padrão.
+ * Compatível com SQLite (local) e PostgreSQL (Render).
  */
 exports.seed = async function (knex) {
+  const isPg = knex.client.config.client === "postgresql" || knex.client.config.client === "pg"
+
+  // Limpa na ordem de FKs
   await knex("doacoes").del()
   await knex("situacoes").del()
   await knex("doadores").del()
@@ -13,34 +16,63 @@ exports.seed = async function (knex) {
   await knex("tipos_sanguineos").del()
   await knex("enderecos").del()
 
-  await knex.raw(`DELETE FROM sqlite_sequence WHERE name IN (
-        'doacoes', 'situacoes', 'doadores', 'funcionarios', 'instituicoes',
-        'tipos_bloqueio', 'tipos_doacao', 'tipos_sanguineos', 'enderecos'
+  if (!isPg) {
+    await knex.raw(`DELETE FROM sqlite_sequence WHERE name IN (
+      'doacoes', 'situacoes', 'doadores', 'funcionarios', 'instituicoes',
+      'tipos_bloqueio', 'tipos_doacao', 'tipos_sanguineos', 'enderecos'
     )`)
+  }
 
-  // Endereço + instituição mínimos (necessário para cadastrar colaboradores no front)
-  await knex("enderecos").insert([
-    {
-      logradouro: "Endereço da instituição",
-      numero: "S/N",
-      complemento: "",
-      bairro: "Centro",
-      cidade: "São Paulo",
-      estado: "SP",
-      cep: "01000-000",
-    },
-  ])
+  const enderecoIds = await knex("enderecos")
+    .insert([
+      {
+        logradouro: "Av. Dr. Enéas Carvalho de Aguiar",
+        numero: "155",
+        complemento: "",
+        bairro: "Cerqueira César",
+        cidade: "São Paulo",
+        estado: "SP",
+        cep: "05403-000",
+      },
+      {
+        logradouro: "Rua Capote Valente",
+        numero: "200",
+        complemento: "",
+        bairro: "Pinheiros",
+        cidade: "São Paulo",
+        estado: "SP",
+        cep: "05409-000",
+      },
+    ])
+    .returning("id")
+
+  // SQLite pode não retornar array de ids com returning; busca de novo se precisar
+  let id1 = 1
+  let id2 = 2
+  if (Array.isArray(enderecoIds) && enderecoIds.length >= 2) {
+    id1 = typeof enderecoIds[0] === "object" ? enderecoIds[0].id : enderecoIds[0]
+    id2 = typeof enderecoIds[1] === "object" ? enderecoIds[1].id : enderecoIds[1]
+  } else {
+    const rows = await knex("enderecos").select("id").orderBy("id")
+    id1 = rows[0]?.id || 1
+    id2 = rows[1]?.id || 2
+  }
 
   await knex("instituicoes").insert([
     {
-      cnpj: "00.000.000/0001-00",
-      nome: "Hemocentro (cadastre/edite pelo sistema)",
-      email: "contato@hemobanco.local",
-      endereco_id: 1,
+      cnpj: "12.345.678/0001-90",
+      nome: "Hemocentro Hemobanco - São Paulo",
+      email: "sp@hemobanco.local",
+      endereco_id: id1,
+    },
+    {
+      cnpj: "98.765.432/0001-10",
+      nome: "Hemocentro Hemobanco - Região Oeste",
+      email: "oeste@hemobanco.local",
+      endereco_id: id2,
     },
   ])
 
-  // Catálogos usados nos selects do front
   await knex("tipos_sanguineos").insert([
     { descricao: "A+" },
     { descricao: "A-" },
@@ -78,6 +110,4 @@ exports.seed = async function (knex) {
     { descricao: "Chikungunya", prazo_dias: 30 },
     { descricao: "Histórico de câncer", prazo_dias: 1825 },
   ])
-
-  // funcionarios, doadores, doacoes, situacoes → vazios (criar pelo front)
 }

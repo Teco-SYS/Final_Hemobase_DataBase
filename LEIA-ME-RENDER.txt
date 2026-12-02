@@ -1,24 +1,22 @@
 Hemobanco API — pronto para Render
 
-=== LOCAL ===
-npm install
-npx knex migrate:latest
-npx knex seed:run
-npm run dev
+Local:
+  npm install
+  npx knex migrate:latest
+  npx knex seed:run
+  npm run dev
 
-=== RENDER (Web Service) ===
-Build Command:
-  npm install && NODE_ENV=production npx knex migrate:latest
+Render Web Service:
+  Build: npm install && NODE_ENV=production npx knex migrate:latest
+  Start: npm start
 
-Start Command:
-  npm start
-
-Environment:
+Env:
   NODE_ENV=production
-  DATABASE_URL=<string do PostgreSQL do Render>
-  FRONTEND_URL=https://seu-front.onrender.com   (opcional, recomendado)
+  DATABASE_URL=<Internal Database URL do Postgres>
+  FRONTEND_URL=https://seu-front.onrender.com
 
-Health check path: /health
+Ao subir, se não houver instituições, a API cria automaticamente:
+  - Hemocentro Hemobanco - São Paulo
+  - Hemocentro Hemobanco - Região Oeste
 
-Obs.: SQLite continua só para desenvolvimento local.
-Em produção o Knex usa PostgreSQL via DATABASE_URL.
+Isso alimenta o select de Instituição no cadastro de colaboradores.
