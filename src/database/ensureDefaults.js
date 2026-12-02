@@ -1,4 +1,5 @@
 const connection = require("./connection")
+const tiposBloqueioPadrao = require("./tiposBloqueioPadrao")
 
 async function countRows(table) {
   const row = await connection(table).count({ total: "*" }).first()
@@ -86,11 +87,14 @@ async function ensureDefaults() {
       ])
     }
 
-    if ((await countRows("tipos_bloqueio")) === 0) {
-      await connection("tipos_bloqueio").insert([
-        { descricao: "Bloqueio temporário - anemia", prazo_dias: 30 },
-        { descricao: "Bloqueio permanente", prazo_dias: null },
-      ])
+    // Completa o catálogo de tipos de bloqueio (temporários e definitivos),
+    // inserindo apenas os que ainda não existem (compara pela descrição).
+    const existentes = await connection("tipos_bloqueio").select("descricao")
+    const jaTem = new Set(existentes.map((t) => t.descricao))
+    const faltando = tiposBloqueioPadrao.filter((t) => !jaTem.has(t.descricao))
+    if (faltando.length) {
+      await connection("tipos_bloqueio").insert(faltando)
+      console.log(`[ensureDefaults] ${faltando.length} tipo(s) de bloqueio adicionados.`)
     }
   } catch (err) {
     const msg = err.message || String(err)
